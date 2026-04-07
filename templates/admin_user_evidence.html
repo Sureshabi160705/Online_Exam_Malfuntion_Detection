@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evidence for {{ username }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>🧾 Evidence for {{ username }}</h2>
+    <p>All recorded cheating snapshots for this user (most recent first)</p>
+
+    {% if docs|length == 0 %}
+      <div class="warning">No cheating records for this user.</div>
+    {% else %}
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-top:12px;">
+        {% for d in docs %}
+          <div style="background:#fff; padding:12px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.06);">
+            <div style="font-weight:600; margin-bottom:8px;">{{ d.timestamp }}</div>
+            {% if d.cheating_image_gridfs %}
+              <a href="/evidence/{{ d.cheating_image_gridfs }}" target="_blank">
+                <img src="/evidence/{{ d.cheating_image_gridfs }}" style="width:100%; height:140px; object-fit:cover; border-radius:6px;">
+              </a>
+              <div style="margin-top:8px;">
+                <a href="/evidence/{{ d.cheating_image_gridfs }}" download>Download Image</a>
+              </div>
+            {% else %}
+              <div>No image stored</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div style="margin-top:20px; text-align:center;">
+      <a href="/admin_evidence" style="display:inline-block; padding:10px 20px; background:#667eea; color:white; border-radius:8px; text-decoration:none;">Back to Evidence</a>
+    </div>
+  </div>
+</body>
+</html>

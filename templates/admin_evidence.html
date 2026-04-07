@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Evidence</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>🗂️ Cheating Evidence</h2>
+    <p>List of recorded cheating events (most recent first)</p>
+
+    {% if docs|length == 0 %}
+      <div class="warning">No cheating records found.</div>
+    {% else %}
+      <div style="margin-bottom:12px;">
+        <strong>Users:</strong>
+        {% for u in users %}
+          <a href="/admin_evidence/{{ u }}" style="margin-right:8px;">{{ u }}</a>
+        {% endfor %}
+      </div>
+      <table style="width:100%; border-collapse: collapse; margin-top: 8px;">
+        <thead>
+          <tr style="text-align:left; background:#f1f1f1;">
+            <th style="padding:10px;">Username</th>
+            <th style="padding:10px;">Timestamp</th>
+            <th style="padding:10px;">Image</th>
+            <th style="padding:10px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in docs %}
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:10px; font-weight:600;">{{ d.username }}</td>
+            <td style="padding:10px;">{{ d.timestamp }}</td>
+            <td style="padding:10px;">{{ d.cheating_image_name if d.cheating_image_name else 'inline' }}</td>
+            <td style="padding:10px;">
+              {% if d.cheating_image_gridfs %}
+                <a href="/evidence/{{ d.cheating_image_gridfs }}" target="_blank">View</a>
+                &nbsp;|&nbsp;
+                <a href="/evidence/{{ d.cheating_image_gridfs }}" download>Download</a>
+              {% else %}
+                No image
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    <div style="margin-top:20px; text-align:center;">
+      <a href="/" style="display:inline-block; padding:10px 20px; background:#667eea; color:white; border-radius:8px; text-decoration:none;">Back</a>
+    </div>
+  </div>
+</body>
+</html>

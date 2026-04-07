@@ -1,0 +1,99 @@
+1. What is the correct file extension for Python files?
+
+A) .python
+
+B) .pl
+
+C) .py
+
+Answer: C) .py
+
+2. Which of the following is used to define a block of code in Python (like an if statement or loop)?
+
+A) Curly braces {}
+
+B) Indentation
+
+C) Parentheses ()
+
+Answer: B) Indentation
+
+3. Which keyword is used to define a function in Python?
+
+A) func
+
+B) def
+
+C) define
+
+Answer: B) def
+
+4. How do you start a single-line comment in Python?
+
+A) //
+
+B) /*
+
+C) #
+
+Answer: C) #
+
+5. Which of these is a mutable data type (meaning it can be changed after creation)?
+
+A) Tuple
+
+B) String
+
+C) List
+
+Answer: C) List
+
+6. What is the output of print(type(3.14))?
+
+A) <class 'int'>
+
+B) <class 'float'>
+
+C) <class 'double'>
+
+Answer: B) <class 'float'>
+
+7. Which built-in function is used to get the number of items in a list or string?
+
+A) size()
+
+B) length()
+
+C) len()
+
+Answer: C) len()
+
+8. Which syntax is correct to output "Hello World" to the console?
+
+A) echo "Hello World"
+
+B) print("Hello World")
+
+C) System.out.println("Hello World")
+
+Answer: B) print("Hello World")
+
+9. Which operator is used for exponentiation (power) in Python?
+
+A) ^
+
+B) **
+
+C) exp
+
+Answer: B) ** (e.g., 2**3 is 8)
+
+10. What does "PEP 8" refer to in the Python community?
+
+A) The newest version of Python
+
+B) A library for game development
+
+C) The official style guide for Python code
+
+Answer: C) The official style guide for Python code

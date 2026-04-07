@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Exam</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <video id="localVideo" class="live-video" autoplay muted playsinline></video>
+
+    <div class="container">
+        <h2>📚 Online Exam</h2>
+        <p>Question {{ index + 1 }} of {{ total }} — Answer carefully.</p>
+
+        <div id="detectorStatus" class="detector-status">Status: initializing...</div>
+        <form method="post">
+            <div class="question">
+                <label><strong>Q{{ index + 1 }}: {{ question }}</strong></label>
+                <div style="margin-left: 10px; margin-top:10px;">
+                    <label style="display:block; margin-bottom:8px;">
+                        <input type="radio" name="choice" value="A" {% if selected == 'A' %}checked{% endif %}> A) Option A
+                    </label>
+                    <label style="display:block; margin-bottom:8px;">
+                        <input type="radio" name="choice" value="B" {% if selected == 'B' %}checked{% endif %}> B) Option B
+                    </label>
+                    <label style="display:block; margin-bottom:8px;">
+                        <input type="radio" name="choice" value="C" {% if selected == 'C' %}checked{% endif %}> C) Option C
+                    </label>
+                    <label style="display:block; margin-bottom:8px;">
+                        <input type="radio" name="choice" value="D" {% if selected == 'D' %}checked{% endif %}> D) Option D
+                    </label>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:space-between; margin-top:20px;">
+                <button type="submit" name="action" value="prev">⬅️ Prev</button>
+                {% if index < total - 1 %}
+                <button type="submit" name="action" value="next">Next ➡️</button>
+                {% else %}
+                <button type="submit" name="action" value="submit">✅ Submit Exam</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    <script>
+    // Start local webcam preview and periodically send snapshots to server for detection
+    const video = document.getElementById('localVideo');
+    const constraints = { video: { width: 320, height: 240 }, audio: false };
+
+    async function startCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = stream;
+        } catch (err) {
+            console.error('Camera error', err);
+        }
+    }
+
+    // capture and send snapshot every 3 seconds (less sensitive)
+    async function sendSnapshot() {
+        if (!video || video.readyState < 2) return;
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth || 320;
+            canvas.height = video.videoHeight || 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+            if (!blob) return;
+
+            const fd = new FormData();
+            fd.append('image', blob, 'frame.jpg');
+
+            const res = await fetch('{{ url_for("upload_frame") }}', { method: 'POST', body: fd });
+            if (res.ok) {
+                const data = await res.json();
+                // update detector status UI
+                const statusEl = document.getElementById('detectorStatus');
+                if (data.error) {
+                    statusEl.textContent = 'Detector: error';
+                    statusEl.className = 'detector-status error';
+                } else if (data.cheating) {
+                    statusEl.textContent = `Detector: CHEATING (faces=${data.faces})`;
+                    statusEl.className = 'detector-status error';
+                    alert('Cheating detected. The exam will be terminated.');
+                    window.location = '/cheated';
+                } else {
+                    statusEl.textContent = `Detector: OK (faces=${data.faces})`;
+                    statusEl.className = 'detector-status success';
+                }
+            }
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    // keep polling server-side DB as a backup
+    function pollCheat() {
+        fetch('{{ url_for("check_cheat") }}')
+            .then(r => r.json())
+            .then(data => {
+                if (data.cheat) {
+                    alert('Cheating detected. The exam will be terminated.');
+                    window.location = '/cheated';
+                }
+            })
+            .catch(() => {})
+    }
+
+    startCamera();
+    setInterval(sendSnapshot, 3000);
+    setInterval(pollCheat, 4000);
+    </script>
+</body>
+</html>
